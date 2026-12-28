@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="night" cx="50%" cy="62%" r="75%">
+      <stop offset="0" stop-color="#5b2a86"/>
+      <stop offset="0.6" stop-color="#2c1650"/>
+      <stop offset="1" stop-color="#150b2b"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8ad4" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ff8ad4" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="teeth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffe9b8"/>
+    </linearGradient>
+    <clipPath id="mouth">
+      <path d="M26 122 C70 164 186 164 230 122 C222 190 180 222 128 222 C76 222 34 190 26 122 Z"/>
+    </clipPath>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="54" fill="url(#night)"/>
+  <!-- The rest of the cat, almost gone -->
+  <g fill="none" stroke="url(#fade)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 112 C38 84 42 58 50 34 L92 60 C116 53 140 53 164 60 L206 34 C214 58 218 84 214 112"/>
+    <path d="M128 60 L128 82 M108 62 L111 78 M148 62 L145 78"/>
+  </g>
+  <!-- Eyes -->
+  <g>
+    <path d="M66 104 C74 82 102 82 110 106 C96 114 80 114 66 104 Z" fill="#ffd84d"/>
+    <path d="M190 104 C182 82 154 82 146 106 C160 114 176 114 190 104 Z" fill="#ffd84d"/>
+    <ellipse cx="90" cy="99" rx="4.5" ry="10" fill="#1b0d33"/>
+    <ellipse cx="166" cy="99" rx="4.5" ry="10" fill="#1b0d33"/>
+  </g>
+  <!-- The grin -->
+  <g clip-path="url(#mouth)">
+    <rect x="20" y="110" width="216" height="120" fill="url(#teeth)"/>
+    <g fill="none" stroke="#6b2f7d" stroke-width="4.5">
+      <path d="M22 142 C76 200 180 200 234 142"/>
+      <path d="M128 140 V226 M104 138 Q101 180 106 226 M152 138 Q155 180 150 226 M80 134 Q75 176 86 222 M176 134 Q181 176 170 222 M57 126 Q53 162 68 212 M199 126 Q203 162 188 212"/>
+    </g>
+  </g>
+  <path d="M26 122 C70 164 186 164 230 122 C222 190 180 222 128 222 C76 222 34 190 26 122 Z" fill="none" stroke="#ff5fbf" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M17 127 Q22 116 34 113 M239 127 Q234 116 222 113" fill="none" stroke="#ff5fbf" stroke-width="8" stroke-linecap="round"/>
+</svg>
