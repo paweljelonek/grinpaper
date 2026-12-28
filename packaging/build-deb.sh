@@ -24,7 +24,7 @@ APP="$PKG/usr/share/$NAME"
 
 rm -rf "$PKG"
 ICONS="$PKG/usr/share/icons/hicolor"
-mkdir -p "$PKG/DEBIAN" "$APP/$NAME/backends" "$APP/$NAME/assets" "$PKG/usr/bin" \
+mkdir -p "$PKG/DEBIAN" "$APP/$NAME/backends" "$APP/$NAME/gui" "$APP/$NAME/assets" "$PKG/usr/bin" \
          "$PKG/usr/share/applications" "$PKG/usr/share/doc/$NAME" \
          "$ICONS/scalable/apps" "$ICONS/256x256/apps"
 
@@ -32,6 +32,7 @@ mkdir -p "$PKG/DEBIAN" "$APP/$NAME/backends" "$APP/$NAME/assets" "$PKG/usr/bin" 
 install -m 755 "$ROOT/main.py" "$APP/main.py"
 install -m 644 "$ROOT/$NAME"/*.py "$APP/$NAME/"
 install -m 644 "$ROOT/$NAME"/backends/*.py "$APP/$NAME/backends/"
+install -m 644 "$ROOT/$NAME"/gui/*.py "$APP/$NAME/gui/"
 install -m 644 "$ROOT/$NAME"/assets/* "$APP/$NAME/assets/"
 install -m 644 "$ROOT/LICENSE" "$APP/LICENSE"
 
@@ -54,7 +55,7 @@ Version: $VERSION
 Section: graphics
 Priority: optional
 Architecture: all
-Depends: python3 (>= 3.8), python3-gi, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0, librsvg2-common, x11-xserver-utils
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0, librsvg2-common, x11-xserver-utils
 Recommends: xwallpaper | swaybg, gir1.2-ayatanaappindicator3-0.1
 Installed-Size: $(du -sk "$PKG/usr" | cut -f1)
 Maintainer: $MAINTAINER
