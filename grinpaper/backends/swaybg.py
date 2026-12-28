@@ -1,13 +1,15 @@
 import re
 import time
+from collections.abc import Sequence
+from typing import ClassVar
 
 from .. import procs, session
-from .base import Backend, BackendError
+from .base import Backend, BackendError, Wallpaper
 
 SETTLE_TIME = 0.7  # seconds to let swaybg draw, or fail, before replacing the old one
 
 
-def _readable(log):
+def _readable(log: str) -> str:
     """Drop log prefixes and repeated lines: "… [main.c:621] Failed" -> "Failed"."""
     lines = [re.sub(r"^.*?\[\S+:\d+\] ", "", line) for line in log.splitlines()]
     return "\n".join(dict.fromkeys(line for line in lines if "config" not in line))
@@ -15,19 +17,24 @@ def _readable(log):
 
 class Swaybg(Backend):
     id = "swaybg"
-    session = session.WAYLAND
+    session_type = session.WAYLAND
     commands = ("swaybg",)
-    modes = {"stretch": "stretch", "zoom": "fill", "center": "center",
-             "tile": "tile", "max": "fit"}
+    modes: ClassVar = {
+        "stretch": "stretch",
+        "zoom": "fill",
+        "center": "center",
+        "tile": "tile",
+        "max": "fit",
+    }
     extensions = ("png", "jpg", "jpeg", "bmp", "gif")
 
-    def build_command(self, wallpapers):
+    def build_command(self, wallpapers: Sequence[Wallpaper]) -> list[str]:
         command = ["swaybg"]
         for w in wallpapers:
             command += ["-o", w.monitor, "-i", w.image_path, "-m", self.modes[w.mode]]
         return command
 
-    def apply(self, wallpapers):
+    def apply(self, wallpapers: Sequence[Wallpaper]) -> None:
         if not wallpapers:
             self.stop()
             return
@@ -48,7 +55,8 @@ class Swaybg(Backend):
         if old_pid:
             procs.terminate(old_pid, "swaybg")
 
-    def stop(self):
+    def stop(self) -> str | None:
         pid = procs.recorded_pid("swaybg")
         if pid:
             procs.terminate(pid, "swaybg")
+        return None

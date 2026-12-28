@@ -13,7 +13,7 @@ ICON_PNG = PACKAGE_DIR / "assets" / "grinpaper.png"
 TRAY_SVG = PACKAGE_DIR / "assets" / "grinpaper-tray.svg"
 
 
-def license_text():
+def license_text() -> str:
     try:
         return (PACKAGE_DIR.parent / "LICENSE").read_text(encoding="utf-8")
     except OSError:

@@ -1,6 +1,8 @@
 import shutil
 import subprocess
-from typing import NamedTuple
+from abc import ABC, abstractmethod
+from collections.abc import Mapping, Sequence
+from typing import ClassVar, NamedTuple
 
 from .. import session
 
@@ -18,40 +20,53 @@ class Wallpaper(NamedTuple):
     mode: str
 
 
-class Backend:
-    id = ""             # also the name shown in the GUI
-    session = ""        # session.X11 or session.WAYLAND
-    commands = ()       # executables that must be on PATH
-    modes = {}          # GUI mode -> value understood by the program
-    extensions = ()     # image types offered in the file dialog
+class Backend(ABC):
+    """A program that draws wallpapers. Subclasses must define all attributes."""
 
-    def unavailable_reason(self):
+    id: ClassVar[str]  # also the name shown in the GUI
+    session_type: ClassVar[str]  # session.X11 or session.WAYLAND
+    commands: ClassVar[Sequence[str]]  # executables that must be on PATH
+    modes: ClassVar[Mapping[str, str]]  # GUI mode -> value understood by the program
+    extensions: ClassVar[Sequence[str]]  # image types offered in the file dialog
+
+    def unavailable_reason(self) -> str | None:
         """Return why the backend cannot be used now, or None if it can."""
         if not all(shutil.which(command) for command in self.commands):
             return "not installed"
-        if session.current() != self.session:
-            return "requires " + {session.X11: "X11", session.WAYLAND: "Wayland"}[self.session]
-        if self.session == session.WAYLAND and not session.has_layer_shell():
+        if session.current() != self.session_type:
+            return "requires " + {session.X11: "X11", session.WAYLAND: "Wayland"}[self.session_type]
+        if self.session_type == session.WAYLAND and not session.has_layer_shell():
             return "compositor lacks wlr-layer-shell"
         return None
 
-    def supported_mode(self, mode):
+    def supported_mode(self, mode: str) -> str:
         return mode if mode in self.modes else FALLBACK_MODE
 
-    def apply(self, wallpapers):
-        """Set the wallpapers or raise BackendError."""
-        raise NotImplementedError
+    def mode_note(self, mode: str, monitor: str) -> str:
+        """Explain to the user that an unsupported mode gets replaced."""
+        return f"{self.id} does not support “{mode}”, using “{FALLBACK_MODE}” on {monitor}."
 
-    def stop(self):
+    @abstractmethod
+    def apply(self, wallpapers: Sequence[Wallpaper]) -> None:
+        """Set the wallpapers or raise BackendError."""
+
+    def stop(self) -> str | None:
         """Stop what grinpaper started. Return a note for the user, if any."""
         return None
 
 
-def run(command, timeout=30):
+def run(command: list[str], timeout: float = 30) -> None:
     """Run a short-lived command, turning any failure into BackendError."""
     try:
-        result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True,
-                                text=True, errors="replace", timeout=timeout)
+        result = subprocess.run(
+            command,
+            check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=timeout,
+        )
     except subprocess.TimeoutExpired:
         raise BackendError(f"{command[0]} did not respond") from None
     except OSError as e:

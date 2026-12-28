@@ -1,8 +1,10 @@
 import json
 import os
+from pathlib import Path
+from typing import Any
 
 
-def load(path):
+def load(path: Path) -> dict[str, Any]:
     """Return the JSON object stored in path, or {} if missing or damaged."""
     try:
         with open(path, encoding="utf-8") as f:
@@ -12,7 +14,7 @@ def load(path):
     return data if isinstance(data, dict) else {}
 
 
-def save(path, data):
+def save(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:

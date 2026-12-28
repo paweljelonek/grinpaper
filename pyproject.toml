@@ -1,0 +1,26 @@
+# grinpaper runs from system packages (PyGObject, GTK 3) and is not built with pip.
+# This file configures the development tools: pip install --group dev
+
+[dependency-groups]
+dev = ["mypy", "pytest", "pytest-cov", "ruff"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B", "UP", "SIM", "C90", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["grinpaper", "main.py"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "gi.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

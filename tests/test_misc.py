@@ -14,7 +14,9 @@ def test_autostart(monkeypatch, tmp_path):
     autostart.set_enabled(True)
     text = (tmp_path / "autostart" / "grinpaper.desktop").read_text()
     command = next(line[5:] for line in text.splitlines() if line.startswith("Exec="))
-    assert shlex.split(command)[1:] == [str(autostart.info.PACKAGE_DIR.parent / "main.py"),
-                                        "--startup"]
+    assert shlex.split(command)[1:] == [
+        str(autostart.info.PACKAGE_DIR.parent / "main.py"),
+        "--startup",
+    ]
     autostart.set_enabled(False)
     assert not autostart.is_enabled()

@@ -1,31 +1,12 @@
 import pytest
 
 from grinpaper import monitors, session
-from grinpaper.backends import Backend, BackendError, Wallpaper
+from grinpaper.backends import BackendError, Wallpaper
 from grinpaper.config import Config
 from grinpaper.manager import Manager
 from grinpaper.monitors import Monitor
 
-
-class Fake(Backend):
-    def __init__(self, name, modes=("zoom", "tile")):
-        self.id = name
-        self.modes = dict.fromkeys(modes, "")
-        self.reason = self.error = self.note = None
-        self.applied = []
-        self.stopped = 0
-
-    def unavailable_reason(self):
-        return self.reason
-
-    def apply(self, wallpapers):
-        if self.error:
-            raise BackendError(self.error)
-        self.applied.append(wallpapers)
-
-    def stop(self):
-        self.stopped += 1
-        return self.note
+from .fakes import FakeBackend
 
 
 @pytest.fixture
@@ -39,7 +20,7 @@ def setup(monkeypatch, tmp_path):
     config.set_monitor("DP-1", str(image), "tile")
     config.set_monitor("unplugged", str(image), "tile")
     config.save()
-    return config, Fake("one"), Fake("two", modes=("zoom",)), str(image)
+    return config, FakeBackend("one"), FakeBackend("two", modes=("zoom",)), str(image)
 
 
 def test_switch_applies_then_stops_previous_and_is_saved(setup):

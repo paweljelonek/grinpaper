@@ -11,20 +11,41 @@ PAIR = [Wallpaper("DP-1", "/a b.png", "zoom"), Wallpaper("eDP-1", "/c.png", "max
 
 def test_xwallpaper_command():
     assert Xwallpaper().build_command(PAIR) == [
-        "xwallpaper", "--output", "DP-1", "--zoom", "/a b.png",
-        "--output", "eDP-1", "--maximize", "/c.png"]
+        "xwallpaper",
+        "--output",
+        "DP-1",
+        "--zoom",
+        "/a b.png",
+        "--output",
+        "eDP-1",
+        "--maximize",
+        "/c.png",
+    ]
 
 
 def test_swaybg_uses_one_process_for_all_monitors():
     assert swaybg.Swaybg().build_command(PAIR) == [
-        "swaybg", "-o", "DP-1", "-i", "/a b.png", "-m", "fill",
-        "-o", "eDP-1", "-i", "/c.png", "-m", "fit"]
+        "swaybg",
+        "-o",
+        "DP-1",
+        "-i",
+        "/a b.png",
+        "-m",
+        "fill",
+        "-o",
+        "eDP-1",
+        "-i",
+        "/c.png",
+        "-m",
+        "fit",
+    ]
 
 
 def test_awww_commands():
     assert awww.Awww().build_commands(PAIR) == [
         ["awww", "img", "-o", "DP-1", "--resize", "crop", "/a b.png"],
-        ["awww", "img", "-o", "eDP-1", "--resize", "fit", "/c.png"]]
+        ["awww", "img", "-o", "eDP-1", "--resize", "fit", "/c.png"],
+    ]
 
 
 def test_only_awww_lacks_a_mode():
@@ -40,24 +61,34 @@ def environment(monkeypatch):
         monkeypatch.setattr(session, "current", lambda: current)
         monkeypatch.setattr(session, "has_layer_shell", lambda: layer_shell)
         return {b.id: b.unavailable_reason() for b in BACKENDS}
+
     return configure
 
 
 def test_detection(environment):
     everything = {"xwallpaper", "swaybg", "awww", "awww-daemon"}
     assert environment(everything, session.X11) == {
-        "xwallpaper": None, "swaybg": "requires Wayland", "awww": "requires Wayland"}
+        "xwallpaper": None,
+        "swaybg": "requires Wayland",
+        "awww": "requires Wayland",
+    }
     assert environment(everything, session.WAYLAND) == {
-        "xwallpaper": "requires X11", "swaybg": None, "awww": None}
+        "xwallpaper": "requires X11",
+        "swaybg": None,
+        "awww": None,
+    }
     assert environment({"awww"}, session.WAYLAND)["awww"] == "not installed"
-    assert environment(everything, session.WAYLAND, layer_shell=False)["swaybg"] \
+    assert (
+        environment(everything, session.WAYLAND, layer_shell=False)["swaybg"]
         == "compositor lacks wlr-layer-shell"
+    )
 
 
 def test_run_reports_errors(monkeypatch):
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
-        a, 1, "", "bad image\n"))
-    with pytest.raises(BackendError, match="^bad image$"):
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "bad image\n")
+    )
+    with pytest.raises(BackendError, match=r"^bad image$"):
         base.run(["xwallpaper"])
 
 

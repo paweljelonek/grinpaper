@@ -7,15 +7,15 @@ from .info import RELEASES_API
 CHECK_INTERVAL = 24 * 60 * 60  # seconds between automatic checks
 
 
-def parse_version(text):
+def parse_version(text: str) -> tuple[int, ...] | None:
     """'v1.2.3' / '1.2.3' -> (1, 2, 3); anything else -> None."""
-    match = re.match(r'^v?(\d+(?:\.\d+)*)$', text.strip())
+    match = re.match(r"^v?(\d+(?:\.\d+)*)$", text.strip())
     if not match:
         return None
     return tuple(int(part) for part in match.group(1).split("."))
 
 
-def is_newer(latest, current):
+def is_newer(latest: str, current: str) -> bool:
     latest_v = parse_version(latest)
     current_v = parse_version(current)
     if latest_v is None or current_v is None:
@@ -27,7 +27,7 @@ def is_newer(latest, current):
     return latest_v > current_v
 
 
-def fetch_latest_release(timeout=5):
+def fetch_latest_release(timeout: float = 5) -> tuple[str, str]:
     """Returns (version, page_url) of the latest GitHub release.
     Raises OSError / ValueError on network or parsing problems."""
     request = urllib.request.Request(
