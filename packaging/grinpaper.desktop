@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=grinpaper
+GenericName=Wallpaper Manager
+Comment=Set a different wallpaper on each monitor
+Exec=grinpaper
+Icon=grinpaper
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=wallpaper;background;monitor;xwallpaper;swaybg;awww;
+StartupNotify=true
+StartupWMClass=grinpaper

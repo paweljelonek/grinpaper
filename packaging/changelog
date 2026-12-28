@@ -1,0 +1,5 @@
+grinpaper (0.1.0) unstable; urgency=medium
+
+  * First release: per-monitor wallpapers with xwallpaper, swaybg or awww.
+
+ -- Paweł Jelonek <dev@jazzcat.pl>  Mon, 28 Dec 2026 08:19:38 +0100
