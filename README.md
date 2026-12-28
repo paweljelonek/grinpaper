@@ -51,7 +51,14 @@ Settings are stored in `~/.config/grinpaper/`.
 
 ## Development
 
-Run the tests with `python3 -m pytest`. To support another program, add a module in `grinpaper/backends/` and list it in `BACKENDS`.
+```bash
+/usr/bin/python3 -m venv --system-site-packages venv   # system Python is needed for PyGObject
+venv/bin/pip install --upgrade pip && venv/bin/pip install --group dev
+venv/bin/ruff check . && venv/bin/mypy
+xvfb-run venv/bin/python -m pytest
+```
+
+To support another program, add a module in `grinpaper/backends/` and list it in `BACKENDS`.
 
 ## License
 

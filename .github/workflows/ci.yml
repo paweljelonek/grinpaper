@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-gdkpixbuf-2.0 \
+            gir1.2-ayatanaappindicator3-0.1 librsvg2-common xvfb xauth desktop-file-utils
+      - name: Install development tools
+        run: |
+          # The system Python is required for PyGObject
+          /usr/bin/python3 -m venv --system-site-packages venv
+          venv/bin/pip install --upgrade pip
+          venv/bin/pip install --group dev
+      - run: venv/bin/ruff check .
+      - run: venv/bin/ruff format --check .
+      - run: venv/bin/mypy
+      - run: xvfb-run -a venv/bin/python -m pytest --cov=grinpaper
+      - name: Build the package
+        run: |
+          desktop-file-validate packaging/grinpaper.desktop
+          ./packaging/build-deb.sh
