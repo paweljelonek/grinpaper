@@ -4,6 +4,8 @@
 
 A small GTK3 app that sets a different wallpaper on each monitor, on X11 and Wayland. You choose which program draws the wallpaper and can change it while the app is running.
 
+It builds on the idea of my earlier project, [xwallpaper-gui](https://github.com/paweljelonek/xwallpaper-gui), which works only with xwallpaper on X11.
+
 ## Features
 
 - Per-monitor image, scaling mode and preview
