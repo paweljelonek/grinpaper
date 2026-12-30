@@ -32,7 +32,37 @@ jobs:
       - run: venv/bin/ruff format --check .
       - run: venv/bin/mypy
       - run: xvfb-run -a venv/bin/python -m pytest --cov=grinpaper
-      - name: Build the package
-        run: |
-          desktop-file-validate packaging/grinpaper.desktop
-          ./packaging/build-deb.sh
+      - run: desktop-file-validate packaging/grinpaper.desktop
+
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./packaging/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/
+          if-no-files-found: error
+
+  install:
+    needs: packages
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:stable
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - fedora:latest
+          - opensuse/tumbleweed:latest
+          - archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist/
+      - name: Install and run in ${{ matrix.image }}
+        run: docker run --rm -v "$PWD:/src:ro" "${{ matrix.image }}" /src/packaging/smoke-test.sh
